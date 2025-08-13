@@ -1,0 +1,42 @@
+FROM maven:3.9.6-eclipse-temurin-21 AS builder
+
+WORKDIR /build
+
+COPY . .
+
+RUN mvn clean package -DskipTests -pl firenio -am
+
+FROM ghcr.io/graalvm/native-image-community:24 AS native-build
+
+
+    
+WORKDIR /app
+COPY --from=builder /build/firenio/target/firenio-1.0.0-SNAPSHOT.jar app.jar
+COPY --from=builder /build/firenio/target/classes/META-INF/native-image/ ./native-config/
+
+    
+
+RUN native-image \
+    --no-fallback \
+    --initialize-at-run-time= \
+    --static \
+    --libc=musl \
+    --linker-option=native.o \
+    --initialize-at-build-time=com.firenio.common.Util,com.firenio.component.Channel,com.firenio.component.Native,com.firenio.log.InternalLogger,com.firenio.log.SysLoggerPrinter \
+    -H:+ReportUnsupportedElementsAtRuntime \
+    -H:+AddAllCharsets \
+    -H:EnableURLProtocols=http \
+    -H:+UnlockExperimentalVMOptions \
+    -H:ConfigurationFileDirectories=native-config \
+    -H:+ReportExceptionStackTraces \
+    -H:+AllowIncompleteClasspath \
+    -H:Name=app \
+    -H:Class=com.brunomad.rb25.Main \
+    -H:+PrintAnalysisCallTree -H:+DashboardAll \
+    -jar app.jar 
+
+FROM debian:bookworm-slim
+WORKDIR /app
+COPY --from=native-build /app/app .
+RUN chmod +x ./app
+CMD ["./app"]

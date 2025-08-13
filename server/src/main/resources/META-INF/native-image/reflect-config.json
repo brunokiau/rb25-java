@@ -1,0 +1,13 @@
+[
+  {
+    "name": "com.firenio.component.Channel",
+    "allDeclaredConstructors": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.firenio.buffer.ByteBuf",
+    "fields": [
+      {"name": "referenceCount"}
+    ]
+  }
+]

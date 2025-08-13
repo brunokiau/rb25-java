@@ -1,0 +1,15 @@
+[
+  {
+    "name": "java.nio.DirectByteBuffer",
+    "methods": [
+      {"name": "allocateDirect", "parameterTypes": ["int"]}
+    ]
+  },
+  {
+    "name": "sun.misc.Unsafe",
+    "methods": [
+      {"name": "allocateInstance", "parameterTypes": ["java.lang.Class"]},
+      {"name": "objectFieldOffset", "parameterTypes": ["java.lang.reflect.Field"]}
+    ]
+  }
+]

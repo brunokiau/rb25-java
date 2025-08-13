@@ -1,1 +1,1 @@
-# Rinha Backend 2025
+# Rinha backend 2025
