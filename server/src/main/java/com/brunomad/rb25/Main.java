@@ -3,9 +3,9 @@ package com.brunomad.rb25;
 
 import com.brunomad.rb25.gateway.GatewayClientFactory;
 import com.brunomad.rb25.gateway.GatewayType;
+import com.brunomad.rb25.payment.DisruptorPaymentProcessor;
 import com.brunomad.rb25.payment.PaymentProcessor;
-import com.brunomad.rb25.payment.QueuePaymentProcessor;
-import com.brunomad.rb25.server.NettyHttpServer;
+import com.brunomad.rb25.server.FirenioServer;
 import com.brunomad.rb25.summary.DefaultRemoteClient;
 import com.brunomad.rb25.summary.PaymentMetrics;
 import com.brunomad.rb25.summary.RemoteClient;
@@ -52,11 +52,11 @@ public class Main {
 		System.out.print("Initializing payment clientFactory....");
 		final GatewayClientFactory clientFactory = new GatewayClientFactory();
 		System.out.print("Initializing payment processor....");
-		final PaymentProcessor paymentProcessor = new QueuePaymentProcessor(metrics, clientFactory, configs); 
+		final PaymentProcessor paymentProcessor =	new DisruptorPaymentProcessor(metrics, clientFactory, configs); 
 		System.out.print("Initializing payment SummaryService....");
         final SummaryService summaryService = new SummaryService(paymentProcessor.getMetrics(), remoteClient);
 		System.out.print("Starting server...");
-        final NettyHttpServer server = new NettyHttpServer(PORT, paymentProcessor, summaryService);
+        final FirenioServer server = new FirenioServer(PORT, paymentProcessor, summaryService);
 				
         System.out.println("Server is up!");
         Runtime.getRuntime().addShutdownHook(new Thread(() -> server.close()));

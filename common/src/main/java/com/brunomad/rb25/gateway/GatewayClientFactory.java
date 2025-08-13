@@ -12,7 +12,7 @@ public class GatewayClientFactory implements Closeable {
 	public synchronized GatewayClient newGatewayClient(Configs configs, GatewayType type) {
 		try {
 
-			HttpGatewayClient client = new HttpGatewayClient(configs.getGatewayHost(type), 
+			NettyGatewayClient client = new NettyGatewayClient(configs.getGatewayHost(type), 
 					configs.getGatewayPort(type), type, 
 					configs.getGatewayTimeout());
 			clients.add(client);
