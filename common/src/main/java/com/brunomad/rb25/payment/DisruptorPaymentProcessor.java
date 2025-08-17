@@ -67,7 +67,7 @@ public final class DisruptorPaymentProcessor implements Closeable, PaymentProces
         // Cria array de handlers
         PaymentEventHandler[] handlers = new PaymentEventHandler[workerCount];
         for (int i = 0; i < workerCount; i++) {
-            handlers[i] = new PaymentEventHandler(i);
+            handlers[i] = new PaymentEventHandler();
         }
         
         this.executor = creatExecutor(configs.isUseVirtualThreads(), workerCount);
@@ -136,13 +136,24 @@ public final class DisruptorPaymentProcessor implements Closeable, PaymentProces
         try {
         	ByteBuffer completeBuffer = buffer;
         	if (!complete) {
-        		completeBuffer = PaymentDataUtil.create(buffer, Instant.now());
+        		completeBuffer = completePayload(buffer);
         	}
             PaymentEvent event = ringBuffer.get(seq);
             event.setBuffer(completeBuffer);
         } finally {
             ringBuffer.publish(seq);
         }
+    }
+    
+    private ByteBuffer completePayload(ByteBuffer buffer) {
+    	if (buffer != null) {
+    		try {
+        		return PaymentDataUtil.create(buffer, Instant.now());
+    		} catch (Exception e) {
+				return null;
+			}
+    	}
+    	return null;
     }
     
     private void retrySubmit(PaymentEvent event) {
@@ -175,7 +186,6 @@ public final class DisruptorPaymentProcessor implements Closeable, PaymentProces
         } catch (Exception e) {
             System.err.println("Unexpected error processing payment event");
             e.printStackTrace();
-            retrySubmit(event);
         }
     }
 
@@ -232,21 +242,18 @@ public final class DisruptorPaymentProcessor implements Closeable, PaymentProces
 
 
     private class PaymentEventHandler implements WorkHandler<PaymentEvent> {
-        private final int handlerId;
-
-        public PaymentEventHandler(int handlerId) {
-            this.handlerId = handlerId;
-        }
-
-		@Override
+  		@Override
 		public void onEvent(PaymentEvent event) throws Exception {
-			processPaymentEvent(event);			
+			if (event.getBuffer() != null) {
+				processPaymentEvent(event);			
+			}
 		}
     }
     
 	private GatewayClientProvider getCurrentThreadGatewayClientProvider() {
 		return threadLocalClient.get();
 	}
+
 }
 
 

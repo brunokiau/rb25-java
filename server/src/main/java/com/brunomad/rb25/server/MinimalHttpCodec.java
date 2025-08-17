@@ -25,8 +25,10 @@ public class MinimalHttpCodec extends ProtocolCodec {
     private static final byte[] REQ_POST_PAYMENTS = "POST /payments".getBytes(StandardCharsets.US_ASCII);
     private static final byte[] REQ_GET_PAYMENTS_SUMMARY = "GET /payments-summary".getBytes(StandardCharsets.US_ASCII);
 
+    
     private final PaymentProcessor paymentProcessor;
     private final SummaryService summaryService;
+    
 
     public MinimalHttpCodec(PaymentProcessor paymentProcessor, SummaryService summaryService) {
         this.paymentProcessor = paymentProcessor;
@@ -41,18 +43,27 @@ public class MinimalHttpCodec extends ProtocolCodec {
         ByteBuffer nioBuffer = src.nioReadBuffer();
 
         // Verifica qual rota
-        if (startsWith(nioBuffer, REQ_POST_PAYMENTS)) {
+        if (isPostPayment(nioBuffer)) {
             handlePostPayments(ch, nioBuffer);
-        } else if (startsWith(nioBuffer, REQ_GET_PAYMENTS_SUMMARY)) {
+        } else if (isGetSummary(nioBuffer)) {
             handleGetSummary(ch, nioBuffer);
         } else {
             sendNotFound(ch);
         }
+        
 
         // Remove o request atual do buffer, mas mantém conexão viva
         src.clear();
 
         return null;
+    }
+    
+    private boolean isPostPayment(ByteBuffer buffer) {
+    	return startsWith(buffer, REQ_POST_PAYMENTS);
+    }
+    
+    private boolean isGetSummary(ByteBuffer buffer) {
+    	return startsWith(buffer, REQ_GET_PAYMENTS_SUMMARY);
     }
 
     private boolean startsWith(ByteBuffer buffer, byte[] prefix) {
@@ -83,6 +94,7 @@ public class MinimalHttpCodec extends ProtocolCodec {
 
         sendNoContent(ch);
     }
+
 
     private void handleGetSummary(Channel ch, ByteBuffer nioBuffer) {
         Instant from = null;

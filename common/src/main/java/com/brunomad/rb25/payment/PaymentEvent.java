@@ -14,6 +14,19 @@ public class PaymentEvent {
 	public ByteBuffer getBuffer() {
 		return this.buffer;
 	}
+	
+	@Override
+	public String toString() {
+		StringBuilder s = new StringBuilder();
+		s.append("Errors=").append(errors.get());
+		s.append(" buffer=");
+		if (buffer == null) {
+			s.append("null");
+		} else {
+			s.append(buffer);
+		}
+		return s.toString();
+	}
 
 
 }
